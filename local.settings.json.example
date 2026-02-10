@@ -1,0 +1,18 @@
+{
+  "IsEncrypted": false,
+  "Values": {
+    "AzureWebJobsStorage": "UseDevelopmentStorage=true",
+    "FUNCTIONS_WORKER_RUNTIME": "python",
+    "JIRA_BASE_URL": "https://company.atlassian.net",
+    "JIRA_EMAIL": "ai-teammate@company.com",
+    "JIRA_API_TOKEN": "your-jira-api-token",
+    "JIRA_WEBHOOK_SECRET": "your-webhook-secret",
+    "AZURE_OPENAI_ENDPOINT": "https://your-resource.openai.azure.com",
+    "AZURE_OPENAI_API_KEY": "your-openai-api-key",
+    "AZURE_OPENAI_DEPLOYMENT_NAME": "gpt-4",
+    "AZURE_STORAGE_CONNECTION_STRING": "DefaultEndpointsProtocol=https;AccountName=...",
+    "BLOB_CONTAINER_NAME": "templates",
+    "PROJECT_CONTEXT_BLOB_NAME": "project_context.md",
+    "STORY_TEMPLATE_BLOB_NAME": "story_template.md"
+  }
+}
