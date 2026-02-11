@@ -3,7 +3,7 @@ import logging
 from src.clients.jira_client import JiraClient
 from src.clients.openai_client import AzureOpenAIClient
 from src.clients.blob_storage_client import BlobStorageClient
-from src.models.jira_models import JiraWebhookPayload, markdown_to_adf
+from src.models.jira_models import JiraWebhookPayload
 from src.services.webhook_processor import WebhookProcessor
 
 logger = logging.getLogger(__name__)
@@ -40,11 +40,19 @@ class StoryGeneratorService:
             Dictionary with status and message
         """
         issue_key = payload.issue_key
-        story_title = payload.summary
-        current_description = payload.description_text
-        creator_account_id = payload.creator_account_id
+        reporter_username = payload.reporter_username
 
-        logger.info(f"Generating description for story {issue_key}: '{story_title}'")
+        logger.info(f"Generating description for story {issue_key}")
+
+        # Fetch latest issue data from Jira
+        try:
+            issue_data = await self._jira_client.get_issue(issue_key)
+            story_title = issue_data.get("fields", {}).get("summary", "")
+            current_description = issue_data.get("fields", {}).get("description") or ""
+            logger.info(f"Fetched issue {issue_key}: '{story_title}'")
+        except Exception as e:
+            logger.error(f"Failed to fetch issue from Jira: {e}")
+            raise
 
         # Read templates from blob storage
         try:
@@ -68,14 +76,11 @@ class StoryGeneratorService:
             logger.error(f"Failed to generate description with OpenAI: {e}")
             raise
 
-        # Convert markdown to ADF
-        description_adf = markdown_to_adf(generated_description)
-
         # Update Jira issue
         try:
-            # 1. Update description
+            # 1. Update description (markdown is supported by Jira Server/DC)
             await self._jira_client.update_issue_description(
-                issue_key, description_adf
+                issue_key, generated_description
             )
             logger.info(f"Updated description for {issue_key}")
 
@@ -89,12 +94,12 @@ class StoryGeneratorService:
             await self._jira_client.add_comment(issue_key, self.COMPLETION_COMMENT)
             logger.info(f"Added comment to {issue_key}")
 
-            # 4. Reassign to creator
-            if creator_account_id:
-                await self._jira_client.assign_issue(issue_key, creator_account_id)
-                logger.info(f"Reassigned {issue_key} to creator")
+            # 4. Reassign to reporter
+            if reporter_username:
+                await self._jira_client.assign_issue(issue_key, reporter_username)
+                logger.info(f"Reassigned {issue_key} to reporter ({reporter_username})")
             else:
-                logger.warning(f"No creator found for {issue_key}, skipping reassign")
+                logger.warning(f"No reporter found for {issue_key}, skipping reassign")
 
         except Exception as e:
             logger.error(f"Failed to update Jira issue {issue_key}: {e}")

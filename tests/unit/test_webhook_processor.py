@@ -13,7 +13,7 @@ class TestWebhookProcessor:
     @pytest.fixture
     def processor(self):
         """Create a WebhookProcessor instance."""
-        return WebhookProcessor(ai_teammate_account_id="ai-teammate-123")
+        return WebhookProcessor(ai_teammate_username="ai-teammate")
 
     def test_should_process_valid_story(self, processor, sample_webhook_payload):
         """Test that valid story assignment is processed."""
@@ -53,7 +53,7 @@ class TestWebhookProcessor:
 
     def test_skip_not_assigned_to_ai_teammate(self, processor, sample_webhook_payload):
         """Test that issues not assigned to AI teammate are skipped."""
-        sample_webhook_payload["issue"]["fields"]["assignee"]["accountId"] = "other-user"
+        sample_webhook_payload["issue"]["fields"]["assignee"]["name"] = "other-user"
         payload = JiraWebhookPayload.model_validate(sample_webhook_payload)
         result = processor.should_process(payload)
 

@@ -3,7 +3,7 @@ import pytest
 
 @pytest.fixture
 def sample_webhook_payload() -> dict:
-    """Sample Jira webhook payload for testing."""
+    """Sample Jira webhook payload for testing (Server/DC format)."""
     return {
         "webhookEvent": "jira:issue_updated",
         "issue": {
@@ -11,26 +11,17 @@ def sample_webhook_payload() -> dict:
             "key": "PROJ-123",
             "fields": {
                 "summary": "Implement user authentication",
-                "description": {
-                    "type": "doc",
-                    "version": 1,
-                    "content": [
-                        {
-                            "type": "paragraph",
-                            "content": [
-                                {"type": "text", "text": "As a user, I want to log in"}
-                            ],
-                        }
-                    ],
-                },
+                "description": "As a user, I want to log in",
                 "issuetype": {"name": "Story"},
                 "assignee": {
-                    "accountId": "ai-teammate-123",
+                    "name": "ai-teammate",
+                    "key": "ai-teammate",
                     "displayName": "AI Teammate",
                     "emailAddress": "ai-teammate@example.com",
                 },
                 "creator": {
-                    "accountId": "creator-456",
+                    "name": "jdoe",
+                    "key": "jdoe",
                     "displayName": "John Doe",
                     "emailAddress": "john.doe@example.com",
                 },
@@ -38,7 +29,7 @@ def sample_webhook_payload() -> dict:
             },
         },
         "user": {
-            "accountId": "assigner-789",
+            "name": "jsmith",
             "displayName": "Jane Smith",
         },
         "changelog": {
@@ -48,7 +39,7 @@ def sample_webhook_payload() -> dict:
                     "fieldtype": "jira",
                     "from": None,
                     "fromString": None,
-                    "to": "ai-teammate-123",
+                    "to": "ai-teammate",
                     "toString": "AI Teammate",
                 }
             ]

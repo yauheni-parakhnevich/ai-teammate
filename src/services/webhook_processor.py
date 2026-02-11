@@ -28,14 +28,14 @@ class WebhookProcessor:
     SUPPORTED_ISSUE_TYPES = {"Story"}
     AI_TEAMMATE_LABEL = "ai_teammate"
 
-    def __init__(self, ai_teammate_account_id: str):
+    def __init__(self, ai_teammate_username: str):
         """
         Initialize the webhook processor.
 
         Args:
-            ai_teammate_account_id: Account ID of the AI teammate service account
+            ai_teammate_username: Username of the AI teammate service account
         """
-        self._ai_teammate_account_id = ai_teammate_account_id
+        self._ai_teammate_username = ai_teammate_username
 
     def should_process(self, payload: JiraWebhookPayload) -> WebhookProcessingResult:
         """
@@ -69,7 +69,7 @@ class WebhookProcessor:
             )
 
         # Check if assigned to the AI teammate
-        if payload.assignee_account_id != self._ai_teammate_account_id:
+        if payload.assignee_username != self._ai_teammate_username:
             return WebhookProcessingResult(
                 decision=ProcessingDecision.SKIP,
                 reason="Issue not assigned to AI teammate",

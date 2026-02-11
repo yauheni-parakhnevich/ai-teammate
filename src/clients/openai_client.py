@@ -32,16 +32,27 @@ class AzureOpenAIClient:
 
 Your task is to generate a complete user story description following the template above.
 Use the project context to ensure consistency with the project's terminology, architecture, and conventions.
-The output should be in Markdown format, ready to be used in Jira."""
+
+IMPORTANT: Output must use Jira Wiki Markup syntax (NOT Markdown). Key formatting rules:
+- Headers: h1. h2. h3. (not # ## ###)
+- Bold: *text* (not **text**)
+- Italic: _text_ (not *text*)
+- Bullet lists: * item (not - item)
+- Numbered lists: # item (not 1. item)
+- Code blocks: {{code}}...{{code}} (not ```)
+- Inline code: {{{{code}}}} (not `code`)
+- Links: [text|url] (not [text](url))
+- Tables: ||header||header|| and |cell|cell|"""
 
         user_prompt = f"""Please generate a complete user story description for:
 
-**Title:** {story_title}
+*Title:* {story_title}
 
-**Current Description/Notes:**
+*Current Description/Notes:*
 {current_description if current_description else "No additional context provided."}
 
-Generate a comprehensive story description following the template. Include acceptance criteria, technical considerations, and any relevant details based on the project context."""
+Generate a comprehensive story description following the template. Include acceptance criteria, technical considerations, and any relevant details based on the project context.
+Remember to use Jira Wiki Markup syntax, not Markdown."""
 
         response = await self._client.chat.completions.create(
             model=self._config.deployment_name,

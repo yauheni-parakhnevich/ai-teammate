@@ -62,8 +62,8 @@ async def jira_webhook(req: func.HttpRequest) -> func.HttpResponse:
         )
 
     # Check if we should process this webhook
-    ai_teammate_account_id = os.environ.get("AI_TEAMMATE_ACCOUNT_ID", config.jira.email)
-    processor = WebhookProcessor(ai_teammate_account_id)
+    ai_teammate_username = os.environ.get("AI_TEAMMATE_USERNAME", config.jira.email)
+    processor = WebhookProcessor(ai_teammate_username)
     result = processor.should_process(payload)
 
     if result.decision == ProcessingDecision.SKIP:

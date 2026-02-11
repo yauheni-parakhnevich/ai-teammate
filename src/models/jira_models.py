@@ -3,20 +3,29 @@ from pydantic import BaseModel, Field
 
 
 class JiraUser(BaseModel):
-    """Jira user model."""
+    """Jira user model (supports both Cloud and Server/DC)."""
 
-    account_id: str = Field(alias="accountId")
+    # Cloud uses accountId, Server/DC uses name/key
+    account_id: str | None = Field(default=None, alias="accountId")
+    name: str | None = None  # Server/DC username
+    key: str | None = None  # Server/DC user key
     display_name: str | None = Field(default=None, alias="displayName")
     email_address: str | None = Field(default=None, alias="emailAddress")
 
     model_config = {"populate_by_name": True}
+
+    @property
+    def username(self) -> str | None:
+        """Get username (Server/DC) or account_id (Cloud)."""
+        return self.name or self.key or self.account_id
 
 
 class JiraIssueFields(BaseModel):
     """Jira issue fields."""
 
     summary: str = ""
-    description: dict[str, Any] | None = None
+    # Server/DC uses string, Cloud uses ADF dict
+    description: str | dict[str, Any] | None = None
     issuetype: dict[str, Any] = Field(default_factory=dict)
     assignee: JiraUser | None = None
     creator: JiraUser | None = None
@@ -59,23 +68,35 @@ class JiraWebhookPayload(BaseModel):
         return self.issue.fields.summary
 
     @property
-    def assignee_account_id(self) -> str | None:
+    def assignee_username(self) -> str | None:
+        """Get assignee username (works for both Cloud and Server/DC)."""
         if self.issue.fields.assignee:
-            return self.issue.fields.assignee.account_id
+            return self.issue.fields.assignee.username
         return None
 
     @property
-    def creator_account_id(self) -> str | None:
+    def creator_username(self) -> str | None:
+        """Get creator username (works for both Cloud and Server/DC)."""
         if self.issue.fields.creator:
-            return self.issue.fields.creator.account_id
+            return self.issue.fields.creator.username
+        return None
+
+    @property
+    def reporter_username(self) -> str | None:
+        """Get reporter username (works for both Cloud and Server/DC)."""
+        if self.issue.fields.reporter:
+            return self.issue.fields.reporter.username
         return None
 
     @property
     def description_text(self) -> str:
-        """Extract plain text from ADF description."""
+        """Extract plain text from description (handles both string and ADF)."""
         description = self.issue.fields.description
         if not description:
             return ""
+        # Server/DC returns string, Cloud returns ADF dict
+        if isinstance(description, str):
+            return description
         return extract_text_from_adf(description)
 
     def is_assignment_change(self) -> bool:

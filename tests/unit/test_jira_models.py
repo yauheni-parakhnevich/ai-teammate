@@ -17,8 +17,8 @@ class TestJiraWebhookPayload:
         assert payload.issue_key == "PROJ-123"
         assert payload.issue_type == "Story"
         assert payload.summary == "Implement user authentication"
-        assert payload.assignee_account_id == "ai-teammate-123"
-        assert payload.creator_account_id == "creator-456"
+        assert payload.assignee_username == "ai-teammate"
+        assert payload.creator_username == "jdoe"
 
     def test_is_assignment_change(self, sample_webhook_payload):
         """Test detection of assignment changes."""
@@ -40,9 +40,9 @@ class TestJiraWebhookPayload:
         assert not payload.is_assignment_change()
 
     def test_description_text_extraction(self, sample_webhook_payload):
-        """Test extracting text from ADF description."""
+        """Test extracting plain text description."""
         payload = JiraWebhookPayload.model_validate(sample_webhook_payload)
-        assert "As a user, I want to log in" in payload.description_text
+        assert payload.description_text == "As a user, I want to log in"
 
     def test_empty_description(self, sample_webhook_payload):
         """Test handling of empty description."""

@@ -3,10 +3,11 @@
   "Values": {
     "AzureWebJobsStorage": "UseDevelopmentStorage=true",
     "FUNCTIONS_WORKER_RUNTIME": "python",
-    "JIRA_BASE_URL": "https://company.atlassian.net",
+    "JIRA_BASE_URL": "https://jira.company.com",
     "JIRA_EMAIL": "ai-teammate@company.com",
     "JIRA_API_TOKEN": "your-jira-api-token",
     "JIRA_WEBHOOK_SECRET": "your-webhook-secret",
+    "AI_TEAMMATE_USERNAME": "ai_teammate",
     "AZURE_OPENAI_ENDPOINT": "https://your-resource.openai.azure.com",
     "AZURE_OPENAI_API_KEY": "your-openai-api-key",
     "AZURE_OPENAI_DEPLOYMENT_NAME": "gpt-4",

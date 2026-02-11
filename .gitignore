@@ -33,7 +33,7 @@ venv/
 ENV/
 
 # IDE
-.vscode/
+
 .idea/
 *.swp
 *.swo
@@ -48,3 +48,5 @@ htmlcov/
 
 # macOS
 .DS_Store
+
+project-context
