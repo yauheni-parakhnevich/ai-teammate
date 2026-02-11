@@ -47,18 +47,18 @@ class WebhookProcessor:
         Returns:
             WebhookProcessingResult with decision and reason
         """
-        # Check if this is an issue update event
-        if payload.webhook_event != "jira:issue_updated":
+        # Check if issue data is available
+        if payload.issue is None:
+            return WebhookProcessingResult(
+                decision=ProcessingDecision.SKIP,
+                reason="No issue data in payload",
+            )
+
+        # Check if this is an issue update event (skip if webhook_event is set and not update)
+        if payload.webhook_event and payload.webhook_event != "jira:issue_updated":
             return WebhookProcessingResult(
                 decision=ProcessingDecision.SKIP,
                 reason=f"Event type '{payload.webhook_event}' is not supported",
-            )
-
-        # Check if this is an assignment change
-        if not payload.is_assignment_change():
-            return WebhookProcessingResult(
-                decision=ProcessingDecision.SKIP,
-                reason="Not an assignment change",
             )
 
         # Check if the issue type is supported

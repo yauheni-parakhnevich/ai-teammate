@@ -38,7 +38,7 @@ class JiraIssueFields(BaseModel):
 class JiraIssue(BaseModel):
     """Jira issue model."""
 
-    id: str
+    id: str | int
     key: str
     fields: JiraIssueFields
 
@@ -48,12 +48,22 @@ class JiraIssue(BaseModel):
 class JiraWebhookPayload(BaseModel):
     """Jira webhook payload model."""
 
-    webhook_event: str = Field(alias="webhookEvent")
-    issue: JiraIssue
+    webhook_event: str | None = Field(default=None, alias="webhookEvent")
+    issue: JiraIssue | None = None
     user: JiraUser | None = None
     changelog: dict[str, Any] | None = None
+    # Direct issue fields when payload is the issue itself
+    id: str | int | None = None
+    key: str | None = None
+    fields: JiraIssueFields | None = None
 
     model_config = {"populate_by_name": True}
+
+    def model_post_init(self, __context: Any) -> None:
+        """Handle payload where the issue is the root object."""
+        if self.issue is None and self.key is not None and self.fields is not None:
+            # Payload is the issue itself, not wrapped in "issue" key
+            self.issue = JiraIssue(id=self.id or 0, key=self.key, fields=self.fields)
 
     @property
     def issue_key(self) -> str:
@@ -103,8 +113,17 @@ class JiraWebhookPayload(BaseModel):
         """Check if the webhook is for an assignment change."""
         if not self.changelog:
             return False
+        # Handle webhook format with "items" directly
         items = self.changelog.get("items", [])
-        return any(item.get("field") == "assignee" for item in items)
+        if items:
+            return any(item.get("field") == "assignee" for item in items)
+        # Handle API format with "histories" containing "items"
+        histories = self.changelog.get("histories") or []
+        for history in histories:
+            history_items = history.get("items", [])
+            if any(item.get("field") == "assignee" for item in history_items):
+                return True
+        return False
 
 
 def extract_text_from_adf(adf: dict[str, Any]) -> str:

@@ -31,16 +31,16 @@ class TestWebhookProcessor:
         assert result.decision == ProcessingDecision.SKIP
         assert "not supported" in result.reason
 
-    def test_skip_non_assignment_change(self, processor, sample_webhook_payload):
-        """Test that non-assignment changes are skipped."""
+    def test_process_without_assignment_change(self, processor, sample_webhook_payload):
+        """Test that issues are processed even without assignment change in changelog."""
         sample_webhook_payload["changelog"]["items"] = [
             {"field": "summary", "from": "Old", "to": "New"}
         ]
         payload = JiraWebhookPayload.model_validate(sample_webhook_payload)
         result = processor.should_process(payload)
 
-        assert result.decision == ProcessingDecision.SKIP
-        assert "assignment" in result.reason.lower()
+        # Should still process if assigned to AI teammate
+        assert result.decision == ProcessingDecision.PROCESS
 
     def test_skip_non_story_type(self, processor, sample_webhook_payload):
         """Test that non-Story issue types are skipped."""
