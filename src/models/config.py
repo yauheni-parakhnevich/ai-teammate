@@ -3,11 +3,9 @@ from dataclasses import dataclass
 
 
 @dataclass(frozen=True)
-class JiraConfig:
-    base_url: str
-    email: str
-    api_token: str
+class JiraWebhookConfig:
     webhook_secret: str
+    ai_teammate_username: str
 
 
 @dataclass(frozen=True)
@@ -15,45 +13,48 @@ class AzureOpenAIConfig:
     endpoint: str
     api_key: str
     deployment_name: str
+    api_version: str = "2024-08-01-preview"
 
 
 @dataclass(frozen=True)
-class BlobStorageConfig:
-    connection_string: str
-    container_name: str
-    project_context_blob_name: str
-    story_template_blob_name: str
+class ConfluenceConfig:
+    project_context_page_id: str
+    story_template_page_id: str
+
+
+@dataclass(frozen=True)
+class McpConfig:
+    sse_url: str = "http://localhost:9000/sse"
 
 
 @dataclass(frozen=True)
 class AppConfig:
-    jira: JiraConfig
+    jira_webhook: JiraWebhookConfig
     openai: AzureOpenAIConfig
-    blob_storage: BlobStorageConfig
+    confluence: ConfluenceConfig
+    mcp: McpConfig
 
 
 def load_config() -> AppConfig:
     """Load configuration from environment variables."""
     return AppConfig(
-        jira=JiraConfig(
-            base_url=os.environ["JIRA_BASE_URL"],
-            email=os.environ["JIRA_EMAIL"],
-            api_token=os.environ["JIRA_API_TOKEN"],
+        jira_webhook=JiraWebhookConfig(
             webhook_secret=os.environ["JIRA_WEBHOOK_SECRET"],
+            ai_teammate_username=os.environ.get("AI_TEAMMATE_USERNAME", "ai_teammate"),
         ),
         openai=AzureOpenAIConfig(
             endpoint=os.environ["AZURE_OPENAI_ENDPOINT"],
             api_key=os.environ["AZURE_OPENAI_API_KEY"],
             deployment_name=os.environ["AZURE_OPENAI_DEPLOYMENT_NAME"],
+            api_version=os.environ.get(
+                "AZURE_OPENAI_API_VERSION", "2024-08-01-preview"
+            ),
         ),
-        blob_storage=BlobStorageConfig(
-            connection_string=os.environ["AZURE_STORAGE_CONNECTION_STRING"],
-            container_name=os.environ["BLOB_CONTAINER_NAME"],
-            project_context_blob_name=os.environ.get(
-                "PROJECT_CONTEXT_BLOB_NAME", "project_context.md"
-            ),
-            story_template_blob_name=os.environ.get(
-                "STORY_TEMPLATE_BLOB_NAME", "story_template.md"
-            ),
+        confluence=ConfluenceConfig(
+            project_context_page_id=os.environ["CONFLUENCE_PROJECT_CONTEXT_PAGE_ID"],
+            story_template_page_id=os.environ["CONFLUENCE_STORY_TEMPLATE_PAGE_ID"],
+        ),
+        mcp=McpConfig(
+            sse_url=os.environ.get("MCP_ATLASSIAN_SSE_URL", "http://localhost:9000/sse"),
         ),
     )

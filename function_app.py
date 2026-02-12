@@ -1,14 +1,11 @@
 import json
 import logging
-import os
 
 import azure.functions as func
 
 from src.models.config import load_config
 from src.models.jira_models import JiraWebhookPayload
-from src.clients.jira_client import JiraClient
 from src.clients.openai_client import AzureOpenAIClient
-from src.clients.blob_storage_client import BlobStorageClient
 from src.security.webhook_validator import WebhookValidator
 from src.services.webhook_processor import WebhookProcessor, ProcessingDecision
 from src.services.story_generator import StoryGeneratorService
@@ -23,7 +20,8 @@ async def jira_webhook(req: func.HttpRequest) -> func.HttpResponse:
     """
     HTTP trigger for Jira webhooks.
 
-    Processes story assignments and generates descriptions using Azure OpenAI.
+    Processes story assignments and generates descriptions using Azure OpenAI
+    with MCP Atlassian tools for Jira and Confluence operations.
     """
     logger.info("Received Jira webhook request")
 
@@ -39,7 +37,7 @@ async def jira_webhook(req: func.HttpRequest) -> func.HttpResponse:
 
     # Validate webhook API key header
     webhook_secret = req.headers.get("X-Webhook-Secret")
-    validator = WebhookValidator(config.jira.webhook_secret)
+    validator = WebhookValidator(config.jira_webhook.webhook_secret)
 
     if not validator.validate(webhook_secret):
         logger.warning("Invalid or missing webhook secret")
@@ -62,8 +60,7 @@ async def jira_webhook(req: func.HttpRequest) -> func.HttpResponse:
         )
 
     # Check if we should process this webhook
-    ai_teammate_username = os.environ.get("AI_TEAMMATE_USERNAME", config.jira.email)
-    processor = WebhookProcessor(ai_teammate_username)
+    processor = WebhookProcessor(config.jira_webhook.ai_teammate_username)
     result = processor.should_process(payload)
 
     if result.decision == ProcessingDecision.SKIP:
@@ -74,13 +71,11 @@ async def jira_webhook(req: func.HttpRequest) -> func.HttpResponse:
             mimetype="application/json",
         )
 
-    # Process the story
-    jira_client = JiraClient(config.jira)
-    openai_client = AzureOpenAIClient(config.openai)
-    blob_client = BlobStorageClient(config.blob_storage)
+    # Process the story using MCP Atlassian
+    openai_client = AzureOpenAIClient(config.openai, config.mcp, config.confluence)
 
     try:
-        generator = StoryGeneratorService(jira_client, openai_client, blob_client)
+        generator = StoryGeneratorService(openai_client)
         result = await generator.generate_and_update_story(payload)
 
         return func.HttpResponse(
@@ -95,5 +90,3 @@ async def jira_webhook(req: func.HttpRequest) -> func.HttpResponse:
             status_code=500,
             mimetype="application/json",
         )
-    finally:
-        await blob_client.close()

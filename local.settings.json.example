@@ -3,17 +3,14 @@
   "Values": {
     "AzureWebJobsStorage": "UseDevelopmentStorage=true",
     "FUNCTIONS_WORKER_RUNTIME": "python",
-    "JIRA_BASE_URL": "https://jira.company.com",
-    "JIRA_EMAIL": "ai-teammate@company.com",
-    "JIRA_API_TOKEN": "your-jira-api-token",
     "JIRA_WEBHOOK_SECRET": "your-webhook-secret",
     "AI_TEAMMATE_USERNAME": "ai_teammate",
     "AZURE_OPENAI_ENDPOINT": "https://your-resource.openai.azure.com",
     "AZURE_OPENAI_API_KEY": "your-openai-api-key",
     "AZURE_OPENAI_DEPLOYMENT_NAME": "gpt-4",
-    "AZURE_STORAGE_CONNECTION_STRING": "DefaultEndpointsProtocol=https;AccountName=...",
-    "BLOB_CONTAINER_NAME": "templates",
-    "PROJECT_CONTEXT_BLOB_NAME": "project_context.md",
-    "STORY_TEMPLATE_BLOB_NAME": "story_template.md"
+    "AZURE_OPENAI_API_VERSION": "2024-08-01-preview",
+    "CONFLUENCE_PROJECT_CONTEXT_PAGE_ID": "123456789",
+    "CONFLUENCE_STORY_TEMPLATE_PAGE_ID": "987654321",
+    "MCP_ATLASSIAN_SSE_URL": "http://localhost:9000/sse"
   }
 }
